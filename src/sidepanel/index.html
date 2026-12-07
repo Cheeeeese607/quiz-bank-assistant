@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识竞赛小助手</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img src="icons/icon-32.png" alt="logo" class="brand-icon" />
+        <div>
+          <div class="brand-title">知识竞赛小助手</div>
+          <div class="brand-subtitle" id="stats-pill">正在加载索引...</div>
+        </div>
+      </div>
+      <button class="status-pill" id="global-toggle-btn" title="切换划词总开关 (Alt+Shift+P)">
+        <span class="dot"></span>
+        <span id="global-toggle-text">运行中</span>
+      </button>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="search" role="tab" aria-selected="true">
+        实时检索
+      </button>
+      <button class="tab-btn" data-tab="library" role="tab" aria-selected="false">
+        题库管理
+      </button>
+      <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+        设置
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- TAB 1: SEARCH & CONTEXT LOCATOR -->
+      <section class="tab-panel active" id="panel-search">
+        <div id="search-list-view" class="view-section">
+          <div class="search-controls">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                id="manual-search-input"
+                class="search-input"
+                placeholder="输入题干关键词、选项或粘贴题目即时检索..."
+                autocomplete="off"
+              />
+              <button id="clear-search-btn" class="clear-btn" title="清空">✕</button>
+            </div>
+            <div class="search-filter-row">
+              <select id="doc-filter-select" class="select-sm">
+                <option value="">全部已启用题库</option>
+              </select>
+              <span id="search-meta-info" class="meta-info">划词或输入即可毫秒检索</span>
+            </div>
+          </div>
+
+          <div id="search-results-container" class="results-list">
+            <div class="empty-state">
+              <div class="empty-icon">🔍</div>
+              <div class="empty-title">准备就绪</div>
+              <div class="empty-desc">
+                在任意网页划词选中题目，或直接在上方输入关键词。<br />
+                若尚未导入题库，请切换到「题库管理」上传本地文件。<br />
+                提示：若在本地 file:// 网页测试，请在扩展详情中开启「允许访问文件网址」。
+              </div>
+              <button class="btn-secondary" id="goto-library-btn">去上传题库</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOCUMENT CONTEXT LOCATOR VIEW -->
+        <div id="context-locator-view" class="view-section hidden">
+          <div class="locator-toolbar">
+            <button id="locator-back-btn" class="btn-ghost-sm">← 返回结果</button>
+            <div class="locator-doc-title" id="locator-doc-title">原文定位</div>
+            <div class="locator-nav-btns">
+              <button id="locator-prev-btn" class="btn-icon-sm" title="上一题">↑</button>
+              <button id="locator-jump-target-btn" class="btn-ghost-sm" title="跳回命中题目">定位命中</button>
+              <button id="locator-next-btn" class="btn-icon-sm" title="下一题">↓</button>
+            </div>
+          </div>
+          <div id="locator-info-bar" class="locator-info-bar"></div>
+          <div id="locator-filter-pills" class="locator-filters"></div>
+          <div id="locator-scroll-container" class="locator-scroll"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIBRARY MANAGEMENT -->
+      <section class="tab-panel" id="panel-library">
+        <div class="upload-dropzone" id="upload-dropzone" tabindex="0">
+          <input
+            type="file"
+            id="file-input"
+            multiple
+            accept=".txt,.md,.markdown,.doc,.docx,.pdf,.xlsx,.csv,.tsv,.rtf,.json,.html,.htm"
+            hidden
+          />
+          <div class="dropzone-icon">📂</div>
+          <div class="dropzone-title">点击选择或拖拽题库文件到此处</div>
+          <div class="dropzone-formats">
+            支持 TXT · DOC · DOCX · PDF（文字版）· XLSX · CSV · JSON · RTF · MD · HTML
+          </div>
+        </div>
+
+        <div id="upload-progress-list" class="progress-list hidden"></div>
+
+        <div class="section-header">
+          <span>已导入题库 (<span id="doc-count-label">0</span>)</span>
+          <div class="backup-actions">
+            <button class="btn-ghost-xs" id="export-backup-btn" title="导出题库索引备份">导出备份</button>
+            <button class="btn-ghost-xs" id="import-backup-btn" title="从 JSON 备份恢复">导入备份</button>
+            <input type="file" id="backup-file-input" accept=".json" hidden />
+          </div>
+        </div>
+
+        <div id="doc-list-container" class="doc-list"></div>
+
+        <div class="storage-footer" id="storage-footer">本地持久化存储（IndexedDB）</div>
+      </section>
+
+      <!-- TAB 3: SETTINGS -->
+      <section class="tab-panel" id="panel-settings">
+        <div class="settings-card">
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">启用划词即时检索</div>
+              <div class="setting-desc">关闭后不会在网页划词时自动检索或弹窗</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="set-enabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">触发展示方式</div>
+              <div class="setting-desc">划词后是在页面浮窗展示还是仅同步侧边栏</div>
+            </div>
+            <select id="set-trigger-mode" class="select-md">
+              <option value="overlay">划词悬浮答案卡</option>
+              <option value="sidepanel">仅同步到侧边栏</option>
+              <option value="manual">仅手动/右键菜单</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">悬浮窗位置</div>
+              <div class="setting-desc">未固定时浮窗默认出现的位置</div>
+            </div>
+            <select id="set-overlay-pos" class="select-md">
+              <option value="cursor">跟随选中文本</option>
+              <option value="bottom-right">固定在右下角</option>
+              <option value="top-right">固定在右上角</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">最短触发字数</div>
+              <div class="setting-desc">有效文字不少于该长度时才触发自动检索</div>
+            </div>
+            <input type="number" id="set-min-len" class="input-num" min="1" max="30" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">最多返回匹配数</div>
+              <div class="setting-desc">单次检索显示的最佳匹配题数</div>
+            </div>
+            <input type="number" id="set-max-results" class="input-num" min="1" max="20" />
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">最低匹配度阈值 (<span id="set-min-score-val">35</span>%)</div>
+              <div class="setting-desc">提高阈值可过滤弱相关结果，建议 30%~50%</div>
+            </div>
+            <input type="range" id="set-min-score" min="10" max="90" step="5" />
+          </div>
+        </div>
+
+        <div class="settings-card">
+          <div class="setting-card-title">已暂停划词的域名</div>
+          <div class="domain-add-row">
+            <input type="text" id="domain-add-input" class="search-input" placeholder="输入域名如 exam.example.com" />
+            <button id="domain-add-current-btn" class="btn-secondary">加入当前页</button>
+          </div>
+          <div id="disabled-domains-list" class="domain-tags"></div>
+        </div>
+
+        <div class="settings-card shortcut-card">
+          <div class="setting-card-title">快捷键与项目信息</div>
+          <div class="shortcut-item"><span>暂停/恢复划词</span><kbd>Alt + Shift + P</kbd></div>
+          <div class="shortcut-item"><span>打开/切出侧边栏</span><kbd>Alt + Shift + S</kbd></div>
+          <div class="shortcut-item"><span>选中文本右键菜单</span><span>检索题库匹配原题</span></div>
+          <div class="shortcut-item">
+            <span>GitHub 开源仓库</span>
+            <a href="https://github.com/Cheeeeese607/quiz-bank-assistant" target="_blank" rel="noopener noreferrer" style="color:var(--primary);text-decoration:none;font-weight:600;">Cheeeeese607/quiz-bank-assistant ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="sidepanel.js" type="module"></script>
+</body>
+</html>

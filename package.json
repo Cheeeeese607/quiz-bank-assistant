@@ -1,0 +1,29 @@
+{
+  "name": "quiz-bank-instant-matcher",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "知识竞赛小助手 - 实时划词检索多格式本地题库与原文定位的 Chrome MV3 扩展",
+  "homepage": "https://github.com/Cheeeeese607/quiz-bank-assistant",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Cheeeeese607/quiz-bank-assistant.git"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "cfb": "^1.2.2",
+    "jszip": "^3.10.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.296",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
