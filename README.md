@@ -2,7 +2,6 @@
 
 一款基于 **Chrome Manifest V3** 的轻量化本地题库实时检索与定位插件（构建产物 `dist/` 仅 **~2.41 MB**）。适用于已持有本地竞赛原题与答案文档的用户：在任意网页鼠标划选题目文本，即可毫秒级匹配预上传的本地题库，悬浮展示参考答案并支持侧边栏原文上下文定位。
 
-- **GitHub 仓库**：https://github.com/Cheeeeese607/quiz-bank-assistant
 
 ---
 
